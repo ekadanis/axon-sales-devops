@@ -135,12 +135,14 @@ Catatan: database tidak memiliki komponen biaya, sehingga dashboard menampilkan
 | Uji | Hasil | Bukti |
 | --- | --- | --- |
 | Unit test | 18 passed | `evidence/ci/<sha>/pipeline.log` |
+| Trivy image | 0 HIGH/CRITICAL (setelah upgrade base + dependency) | `evidence/ci/<sha>/trivy.json` |
 | Health dashboard | PASS | `curl /healthz` |
 | Prometheus targets | semua up | `evidence/prometheus-targets.json` |
 | Log masuk | > 0 baris | `evidence/log-count.txt` |
-| Alert | firing saat DB/ app dimatikan | screenshot `evidence/alert-firing.png` |
-| Restore | 122 customers | `evidence/restore-test.txt` |
+| Alert | `DbDown` firing saat DB dimatikan, resolved setelah pulih | `evidence/alert-dbdown.json`, `evidence/screenshots/alert-firing.png` |
+| Restore | 122 customers | `backups/`, output `restore-test.sh` |
 | Bind address | loopback | `evidence/ports.txt` |
+| Log | stream Loki tersedia | `evidence/log-sample.json` |
 
 ## 9. Keterbatasan dan residual risk
 
