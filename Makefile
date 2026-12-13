@@ -33,4 +33,4 @@ evidence:
 	./scripts/collect-evidence.sh
 
 retention:
-	./scripts/log-retention.sh
+	@echo "Retensi log otomatis oleh Loki (168h): observability/loki/loki-config.yaml"

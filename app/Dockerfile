@@ -14,6 +14,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     METRICS_HOST=0.0.0.0 \
     PROMETHEUS_MULTIPROC_DIR=/tmp/prom
 
+RUN apt-get update \
+    && apt-get -y upgrade \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin appuser
 
 WORKDIR /app

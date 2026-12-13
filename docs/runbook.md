@@ -5,7 +5,7 @@
 ```bash
 make up        # runtime inti: db, app, proxy
 make obs       # prometheus, grafana, exporters
-make logging   # logdb, fluent-bit
+make logging   # loki, fluent-bit
 make full      # semua di atas
 make down      # hentikan semua
 ```
@@ -38,26 +38,16 @@ dan memastikan tidak ada port yang terbuka ke non-loopback.
 
 ## 4. Log
 
-Log container dikirim Fluent Bit ke PostgreSQL (`axon-logdb`, tabel `logs`).
-Cek jumlah dan contoh:
+Log container dikirim Fluent Bit ke Loki, lalu dibaca Grafana (datasource `Loki`,
+label `job="fluent-bit"`). Cek dari host:
 
 ```bash
-docker exec axon-logdb psql -U logs -d logs -c "select count(*) from logs;"
-docker exec axon-logdb psql -U logs -d logs -c \
-  "select time, left(log,120) from logs order by time desc limit 10;"
+curl -sG --data-urlencode 'query={job="fluent-bit"}' --data 'limit=5' \
+  http://127.0.0.1:3100/loki/api/v1/query_range
 ```
 
-Retensi 7 hari:
-
-```bash
-make retention
-```
-
-Pasang di cron harian bila perlu:
-
-```
-15 2 * * * cd /home/danis/Documents/tugas/axon-sales-devops && ./scripts/log-retention.sh
-```
+Retensi 7 hari diatur otomatis oleh compactor Loki
+(`observability/loki/loki-config.yaml`, `retention_period: 168h`).
 
 ## 5. Backup dan restore
 
@@ -100,6 +90,6 @@ lokal agar artefak yang diuji sama dengan yang dijalankan.
 | --- | --- | --- |
 | Dashboard 502 | app belum siap | `docker logs axon-app`, tunggu health |
 | Grafana `No data` | target down / uid datasource salah | cek Prometheus targets |
-| Log kosong | Fluent Bit belum mount socket log | cek `docker logs axon-fluent-bit` |
+| Log kosong | Fluent Bit belum mount socket log / Loki belum siap | cek `docker logs axon-fluent-bit axon-loki` |
 | `permission denied` docker socket | user bukan anggota grup docker | login ulang, jangan `chmod 666` |
 | DB init gagal | volume lama menyimpan data setengah jadi | `down -v` lalu `up` (destruktif) |

@@ -44,7 +44,7 @@ browser → nginx :8080 → Streamlit :8501 → MySQL (read-only user)
                 │            └ exporter :9102 (/metrics, /healthz)
                 │
                 ├→ Prometheus ← cAdvisor, node-exporter, nginx-exporter
-                └→ Fluent Bit → PostgreSQL log DB → Grafana
+                └→ Fluent Bit → Loki → Grafana
 Gitea/act_runner (opsional) → registry :5000 → deploy compose
 ```
 
@@ -90,9 +90,9 @@ Semua port host terikat `127.0.0.1`. Jaringan Docker dipisah: `edge`, `app-net`,
 
 ### 5.6 Operate
 
-- Log container dikirim Fluent Bit ke PostgreSQL (`axon-logdb`, tabel `logs`).
-- Panel log tersedia di dashboard Grafana "Axon — Application".
-- Retensi 7 hari lewat `scripts/log-retention.sh`.
+- Log container dikirim Fluent Bit ke Loki dan dibaca Grafana.
+- Panel log tersedia di dashboard Grafana "Axon — Application" (label `job="fluent-bit"`).
+- Retensi 7 hari diatur compactor Loki.
 
 ### 5.7 Monitor
 

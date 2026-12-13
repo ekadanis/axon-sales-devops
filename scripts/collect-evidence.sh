@@ -7,8 +7,33 @@ set +a
 
 SHA="$(git rev-parse --short HEAD)"
 mkdir -p evidence
-MAN="evidence/manifest.md"
 TS="$(date -Iseconds)"
+
+curl -sf http://127.0.0.1:9090/api/v1/targets > evidence/prometheus-targets.json || true
+curl -sfG --data-urlencode 'query=ALERTS' http://127.0.0.1:9090/api/v1/query > evidence/alerts.json || true
+ss -ltn > evidence/ports.txt || true
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/healthz > evidence/health.txt || true
+curl -sG --data-urlencode 'query={job="fluent-bit"}' --data 'limit=20' \
+  http://127.0.0.1:3100/loki/api/v1/query_range > evidence/log-sample.json || true
+
+TARGETS_DOWN="$(python3 - <<'PY'
+import json
+try:
+    d = json.load(open("evidence/prometheus-targets.json"))
+    print(sum(1 for t in d["data"]["activeTargets"] if t["health"] != "up"))
+except Exception:
+    print("-")
+PY
+)"
+LOG_STREAMS="$(python3 - <<'PY'
+import json
+try:
+    d = json.load(open("evidence/log-sample.json"))
+    print(len(d["data"]["result"]))
+except Exception:
+    print("-")
+PY
+)"
 
 {
   echo "# Evidence manifest"
@@ -19,13 +44,14 @@ TS="$(date -Iseconds)"
   echo "| --- | --- |"
   echo "| Commit | $SHA |"
   echo "| Image lokal | $(docker image inspect --format '{{.Id}}' axon-sales:local 2>/dev/null || echo '-') |"
-  echo "| Image terdeploy | $(docker inspect --format '{{.State.Status}} / {{.Config.Image}}' axon-app 2>/dev/null || echo '-') |"
-  echo "| Dashboard health | $(curl -sf http://127.0.0.1:8080/healthz >/dev/null && echo PASS || echo FAIL) |"
-  echo "| Prometheus target down | $(python3 -c 'import json,urllib.request; d=json.load(urllib.request.urlopen("http://127.0.0.1:9090/api/v1/targets")); print(sum(1 for t in d["data"]["activeTargets"] if t["health"]!="up"))' 2>/dev/null || echo '-') |"
-  echo "| Log streams | $(python3 -c 'import json,urllib.parse,urllib.request; q=urllib.parse.quote(chr(123)+chr(34)+"job"+chr(34)+"="+chr(34)+"fluent-bit"+chr(34)+chr(125)); d=json.load(urllib.request.urlopen("http://127.0.0.1:3100/loki/api/v1/query_range?query="+q+"&limit=1")); print(len(d["data"]["result"]))' 2>/dev/null || echo '-') |"
+  echo "| Container app | $(docker inspect --format '{{.State.Status}} / {{.Config.Image}}' axon-app 2>/dev/null || echo '-') |"
+  echo "| Health dashboard | $(cat evidence/health.txt 2>/dev/null || echo '-') |"
+  echo "| Target down | $TARGETS_DOWN |"
+  echo "| Log streams | $LOG_STREAMS |"
+  echo "| Non-loopback port | $(grep -E ':(8080|3000|9090|3001|5000|3100)\b' evidence/ports.txt | grep -vc '127.0.0.1' || true) |"
   echo
-  echo "## File"
+  echo "## Artefak"
   find evidence -maxdepth 3 -type f | sort | sed 's/^/- /'
-} > "$MAN"
+} > evidence/manifest.md
 
-echo "manifest: $MAN"
+echo "manifest: evidence/manifest.md"

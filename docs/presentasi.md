@@ -59,7 +59,7 @@ Grafana; registry/Gitea.
 
 ## Slide 8 — Operate: log terpusat
 
-- Fluent Bit membaca log Docker → PostgreSQL.
+- Fluent Bit membaca log Docker → Loki.
 - Panel log di Grafana; pencarian keyword.
 - Retensi 7 hari.
 

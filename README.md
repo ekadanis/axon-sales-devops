@@ -26,6 +26,7 @@ Dashboard: <http://127.0.0.1:8080>
 | Dashboard (nginx) | 8080 |
 | Grafana | 3000 |
 | Prometheus | 9090 |
+| Loki | 3100 |
 | Gitea | 3001 |
 | Registry | 5000 |
 
@@ -34,7 +35,7 @@ Dashboard: <http://127.0.0.1:8080>
 - `app/` — dashboard Streamlit, query, metrics/health exporter
 - `db/init/` — dump `classicmodels` + grant read-only
 - `deploy/` — compose, nginx, env
-- `observability/` — Prometheus, Grafana, Fluent Bit, log DB
+- `observability/` — Prometheus, Grafana, Fluent Bit, Loki
 - `security/` — konfigurasi Trivy/Gitleaks/Semgrep
 - `ci/` — workflow Gitea Actions
 - `scripts/` — bootstrap, verifikasi, backup, evidence
