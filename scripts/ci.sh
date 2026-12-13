@@ -22,6 +22,9 @@ fail() { echo "GAGAL: $*" | tee -a "$LOG" >&2; exit 1; }
 log "commit $SHA"
 
 if [[ $SCAN_ONLY -eq 0 ]]; then
+  log "pastikan database untuk test"
+  ./scripts/compose.sh --dev up -d db >/dev/null
+
   log "unit test"
   .venv/bin/pytest -q 2>&1 | tee -a "$LOG" || fail "unit test"
 

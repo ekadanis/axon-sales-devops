@@ -18,6 +18,7 @@ services:
     restart: unless-stopped
 
   gitea:
+    profiles: ["gitea"]
     image: gitea/gitea:1.22.6
     container_name: axon-gitea
     environment:

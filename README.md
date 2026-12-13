@@ -46,10 +46,29 @@ Dashboard: <http://127.0.0.1:8080>
 
 ```bash
 make up        # jalankan stack inti
+make full      # db + app + proxy + observability + logging
 make obs       # jalankan observability
-make logs      # jalankan logging
-make test      # unit test
+make logging   # jalankan Loki + Fluent Bit
+make test      # unit test (menyalakan DB di 127.0.0.1:3307 sementara)
 make scan      # security scan
 make down      # hentikan semua
 make evidence  # kumpulkan evidence
 ```
+
+## CI/CD
+
+Pipeline utama ada di `scripts/ci.sh` (test → Gitleaks → Semgrep → build →
+SBOM → Trivy → push registry → deploy → healthcheck). Semua output tersimpan
+di `evidence/ci/<commit>/`.
+
+Gitea disediakan sebagai **opsional** (profile `gitea`) dan bukan bagian dari
+pipeline default:
+
+```bash
+docker compose -f deploy/compose.ci.yml --profile gitea up -d gitea
+```
+
+## Evidence
+
+Lihat `evidence/README.md` dan `evidence/manifest.md`. Untuk presentasi:
+`docs/laporan.md`, `docs/presentasi.md`, dan `docs/Axon-Sales-DevOps.pptx`.

@@ -1,10 +1,11 @@
 # Evidence manifest
 
-Dibuat: 2026-12-13T22:58:48+07:00
+Dibuat: 2026-12-13T23:04:21+07:00
 
 | Item | Nilai |
 | --- | --- |
-| Commit | 0596f50 |
+| Commit (HEAD) | b60bc50 |
+| Image tag | 0596f50 |
 | Image terdeploy | 127.0.0.1:5000/axon-sales:0596f50 |
 | Image ID | sha256:94fd867f4a6b31d1e463276660dfc14ec3e794dafb1c7e8f1f9df9be5a4e0120 |
 | Container app | running / 127.0.0.1:5000/axon-sales:0596f50 |

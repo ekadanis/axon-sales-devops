@@ -24,6 +24,7 @@ logs:
 	$(COMPOSE) logs -f --tail=100
 
 test:
+	$(COMPOSE) --dev up -d db >/dev/null
 	set -a && . ./.env && set +a && DB_HOST=127.0.0.1 DB_PORT=3307 .venv/bin/pytest -q
 
 scan:

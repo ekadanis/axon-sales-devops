@@ -42,7 +42,8 @@ PY
   echo
   echo "| Item | Nilai |"
   echo "| --- | --- |"
-  echo "| Commit | $SHA |"
+  echo "| Commit (HEAD) | $SHA |"
+  echo "| Image tag | $(docker inspect --format '{{.Config.Image}}' axon-app 2>/dev/null | sed 's#.*:##' || echo '-') |"
   echo "| Image terdeploy | $(docker inspect --format '{{.Config.Image}}' axon-app 2>/dev/null || echo '-') |"
   echo "| Image ID | $(docker inspect --format '{{.Image}}' axon-app 2>/dev/null || echo '-') |"
   echo "| Container app | $(docker inspect --format '{{.State.Status}} / {{.Config.Image}}' axon-app 2>/dev/null || echo '-') |"
