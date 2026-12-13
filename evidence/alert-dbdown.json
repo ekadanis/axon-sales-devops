@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"ALERTS","alertname":"DbDown","alertstate":"firing","instance":"app:9102","job":"axon-app","severity":"critical"},"value":[1797176061.578,"1"]}]}}

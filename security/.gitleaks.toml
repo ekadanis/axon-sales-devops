@@ -1,0 +1,6 @@
+title: Axon gitleaks config
+allowlist:
+  paths:
+    - .env.example
+    - app/tests/
+    - db/init/

@@ -4,11 +4,13 @@ Semua filter memakai parameter terikat; tidak ada string SQL dari input pengguna
 """
 from __future__ import annotations
 
+import inspect
 from typing import Any, Iterable
 
 from sqlalchemy import bindparam, text
 
 from .db import get_engine
+from .observability import track_query
 
 CONTINENTS: dict[str, str] = {
     # North America
@@ -85,8 +87,10 @@ def _run(sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]
     for key in ("years", "countries"):
         if params and key in params:
             stmt = stmt.bindparams(bindparam(key, expanding=True))
-    with get_engine().connect() as conn:
-        return [dict(row) for row in conn.execute(stmt, params or {}).mappings()]
+    query_name = inspect.stack()[1].function
+    with track_query(query_name):
+        with get_engine().connect() as conn:
+            return [dict(row) for row in conn.execute(stmt, params or {}).mappings()]
 
 
 def kpis(years: Iterable[int] | None = None, countries: Iterable[str] | None = None) -> dict[str, Any]:
