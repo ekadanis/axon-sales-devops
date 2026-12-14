@@ -1,6 +1,9 @@
-.PHONY: up full obs logging down logs test scan evidence retention
+.PHONY: init up full obs logging down logs test scan evidence retention
 
 COMPOSE := ./scripts/compose.sh
+
+init:
+	./scripts/bootstrap.sh
 
 up:
 	$(COMPOSE) up -d --build

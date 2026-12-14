@@ -2,6 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+if [[ ! -f .env ]]; then
+  ./scripts/bootstrap.sh
+fi
+
 COMPOSE_FILES=(-f deploy/compose.db.yml -f deploy/compose.yml)
 while [[ $# -gt 0 ]]; do
   case "$1" in

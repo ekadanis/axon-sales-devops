@@ -11,13 +11,19 @@ dengan security gate.
 
 ## Mulai cepat
 
+Prasyarat: Docker Engine + Compose v2, `make`, `curl`, `openssl`.
+
 ```bash
-cp .env.example .env      # isi password
-make up                   # db + app + nginx
-curl -f http://127.0.0.1:8080/_stcore/health
+git clone <url-repo> axon-sales-devops
+cd axon-sales-devops
+make init        # membuat .env + password acak (sekali saja)
+make full        # db + app + nginx + observability + logging
+./scripts/verify-stack.sh
 ```
 
 Dashboard: <http://127.0.0.1:8080>
+
+Kredensial Grafana ada di `.env` (`grep GRAFANA .env`). Jangan commit `.env`.
 
 ## Port (semua loopback)
 
