@@ -1,96 +1,39 @@
 # Presentasi — Axon Sales DevOps Platform
 
-**Durasi:** 10–12 menit + demo
-**Audiens:** dosen pengampu DevOps/DevSecOps
+Deck: `docs/Axon-Sales-DevOps.pptx` (15 slide, 16:9, ada naskah di speaker notes).
+PDF: `docs/Axon-Sales-DevOps.pdf`.
 
-## Slide 1 — Judul
+Kerangka menjawab catatan dosen: **"Rantai mulai plan, code sampai operate. Apa
+saja yang Anda lakukan. Hintnya ada di Bab 1."** Karena itu deck disusun satu
+slide per tahap dengan pola **Yang saya lakukan → Bukti**.
 
-**Axon Sales: dari Dashboard BI menjadi Service yang Teramati**
+| # | Slide | Inti |
+| --- | --- | --- |
+| 1 | Judul | Dari Plan sampai Operate: apa yang saya lakukan |
+| 2 | Rantai, bukan hanya hasil akhir | Kutipan catatan dosen, diagram 8 tahap Bab 1, evidence & feedback |
+| 3 | Konteks | Axon Sales BI + keputusan Power BI → Streamlit + angka data |
+| 4 | Satu repo, delapan komponen | Arsitektur service dan port loopback |
+| 5 | PLAN | Tujuan, trade-off Streamlit vs Metabase vs Grafana, risiko, scope MVP |
+| 6 | CODE | Modul, query berparameter, 18 unit test, secret & DB read-only |
+| 7 | BUILD | Dockerfile multi-stage, non-root 10001, read-only, cap_drop, healthcheck |
+| 8 | TEST & ASSURE | Gate pytest/Gitleaks/Semgrep/Trivy/SBOM; temuan CVE → 0 HIGH/CRITICAL |
+| 9 | RELEASE | Tag commit, registry :5000, digest, SBOM, manifest |
+| 10 | DEPLOY | Compose satu perintah, clone bersih, port loopback, backup/restore |
+| 11 | OPERATE | Fluent Bit → Loki → panel log Grafana; LogQL; retensi 7 hari |
+| 12 | MONITOR | Metrics app/infra, 5 alert rule, 2 dashboard, target 5/5 up |
+| 13 | LEARN | Simulasi DB mati → DbDown firing → respons → postmortem |
+| 14 | Peta bukti | Tabel tahap → yang dilakukan → file bukti |
+| 15 | Kesimpulan | Rantai terbukti, batas jujur, rencana perbaikan |
 
-Nama · NRP · Mata kuliah · Tanggal
+## Tips saat presentasi
 
-> Naskah: "Tugas ini bukan hanya membuat dashboard. Saya mengambil studi kasus
-> Axon Sales lalu menjalankannya sebagai service dan menunjukkan seluruh rantai
-> DevOps dari plan sampai monitor."
-
-## Slide 2 — Masalah dan tujuan
-
-- Data Axon Sales tersedia sebagai SQL + Power BI, tetapi Power BI tidak bisa
-  di-host/dimonitor di Linux.
-- Tugas menilai rantai plan → code → build → test → release → deploy → operate.
-- Tujuan: service nyata, reproducible, aman, punya log dan metrics.
-
-> Naskah: "Power BI adalah alat visual, bukan service yang bisa saya operasikan.
-> Karena itu dashboard saya bangun ulang sebagai aplikasi web yang setara."
-
-## Slide 3 — Dataset dan dashboard
-
-- `classicmodels`: 8 tabel, 122 customer, 326 order, 2.996 order detail.
-- Total sales $9.604.190,61; 105.516 unit; periode 2003–2005.
-- Tiga halaman: Home, Products, Sales (YoY/MoM/QoQ).
-
-> Tampilkan screenshot Home. Sebutkan angka KPI yang sama dengan dashboard asli.
-
-## Slide 4 — Arsitektur
-
-Diagram: nginx → Streamlit → MySQL; exporter → Prometheus; Fluent Bit → log DB;
-Grafana; registry/Gitea.
-
-- Semua port loopback; DB tidak dipublish.
-- Jaringan dipisah: edge, app, db, observability.
-
-## Slide 5 — Plan dan code
-
-- Rancangan + risiko + keputusan (Streamlit, read-only DB).
-- Repo tunggal; unit test 18; secret tidak masuk repo.
-- Evidence: `docs/`, `app/tests/`, commit history.
-
-## Slide 6 — Build dan test
-
-- Dockerfile multi-stage, non-root, read-only, cap_drop.
-- Gate: pytest → Gitleaks → Semgrep → Trivy → SBOM.
-- Evidence: `evidence/ci/<sha>/`.
-
-## Slide 7 — Release dan deploy
-
-- Image tag commit SHA, push ke registry lokal.
-- Deploy memakai image dari registry (bukan build ulang).
-- Digest dicatat di manifest.
-
-## Slide 8 — Operate: log terpusat
-
-- Fluent Bit membaca log Docker → Loki.
-- Panel log di Grafana; pencarian keyword.
-- Retensi 7 hari.
-
-> Demo: buka panel log, cari "axon" atau "error".
-
-## Slide 9 — Monitor: metrics dan alert
-
-- App: page views, p95 query, error rate, DB up.
-- Infra: CPU/memory container, disk.
-- Alert: AppDown, DbDown, error rate, slow query, disk.
-
-> Demo: buka Grafana, tunjukkan panel; buka Prometheus `/alerts`.
-
-## Slide 10 — Keamanan dan gate
-
-- Non-root, read-only, cap_drop, no-new-privileges.
-- DB user hanya SELECT; secret di `.env`.
-- Trivy gagal pada HIGH/CRITICAL; Gitleaks; Semgrep; SBOM.
-
-## Slide 11 — Insiden dan pembelajaran
-
-- Simulasi: DB dimatikan / grant dicabut.
-- Alert menyala; langkah respons; pemulihan; postmortem.
-- Perbaikan: runbook, alert threshold, retensi log.
-
-## Slide 12 — Kesimpulan dan residual risk
-
-- Rantai terbukti dengan evidence yang tertaut commit → digest → deploy → log →
-  metric → alert.
-- Keterbatasan: tanpa IAM/TLS/DAST, data statis, setup CI manual.
-- Rekomendasi: Keycloak, TLS, DAST, alertmanager, backup otomatis.
-
-> Naskah penutup: "Yang saya nilai bukan hanya dashboard di ujung kanan, tetapi
-> bagaimana dashboard itu dibangun, diuji, dirilis, dijalankan, dan dipantau."
+- Mulai dari slide 2: tegaskan bahwa yang dinilai adalah rantai, bukan screenshot akhir.
+- Di tiap slide tahap, sebut satu tindakan konkret lalu tunjuk file buktinya.
+- Saat demo, urutan: dashboard (8080) → Grafana (3000) → Prometheus `/alerts`
+  → `evidence/manifest.md` → `evidence/ci/<sha>/pipeline.log`.
+- Kalau ditanya "mana bukti gate-nya?", buka `evidence/ci/0596f50/`:
+  `pipeline.log`, `gitleaks.json`, `semgrep.sarif`, `trivy.json`, `sbom.cdx.json`.
+- Kalau ditanya "mana bukti insiden?", buka `evidence/screenshots/alert-firing.png`
+  dan `evidence/alert-dbdown.json`.
+- Tutup dengan slide 15: sebutkan keterbatasan (tanpa IAM/TLS/DAST) dan rencana
+  perbaikan, agar terlihat jujur dan tahu langkah berikutnya.
